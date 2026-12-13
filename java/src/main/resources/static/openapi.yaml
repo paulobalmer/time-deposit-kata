@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Time Deposit API
+  version: 1.0.0
+  description: |
+    Retrieves time deposits and applies one month of interest to all of them.
+    The interest rules are those of the existing `TimeDepositCalculator`.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: TimeDeposits
+paths:
+  /time-deposits:
+    get:
+      tags: [TimeDeposits]
+      operationId: getAllTimeDeposits
+      summary: Retrieve all time deposits
+      responses:
+        '200':
+          description: All time deposits with their withdrawals, ordered by id.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeDeposit'
+  /time-deposits/balance-updates:
+    post:
+      tags: [TimeDeposits]
+      operationId: updateAllBalances
+      summary: Update the balances of all time deposits
+      description: |
+        Applies one month of interest to every time deposit, as of the given date.
+        Every call applies interest again: it is not idempotent.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: As-of date (ISO-8601, `yyyy-MM-dd`). Defaults to today.
+          schema:
+            type: string
+            format: date
+            example: '2024-02-15'
+      responses:
+        '200':
+          description: All time deposits after the update, ordered by id.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeDeposit'
+        '400':
+          description: The date parameter is not a valid ISO-8601 date.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  schemas:
+    TimeDeposit:
+      type: object
+      required: [id, planType, balance, openedDate, withdrawals]
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        planType:
+          type: string
+          example: basic
+        balance:
+          type: number
+          example: 1235595.81
+        openedDate:
+          type: string
+          format: date
+          example: '2024-01-01'
+        lastInterestAppliedDate:
+          type: string
+          format: date
+          nullable: true
+          example: '2024-02-15'
+        withdrawals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Withdrawal'
+    Withdrawal:
+      type: object
+      required: [id, amount, date]
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        amount:
+          type: number
+          example: 250.00
+        date:
+          type: string
+          format: date
+          example: '2024-01-20'
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
