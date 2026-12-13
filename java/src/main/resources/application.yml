@@ -18,6 +18,20 @@ spring:
         globally_quoted_identifiers: true
   flyway:
     locations: classpath:db/migration,classpath:db/seed
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    mapper:
+      # Jackson 3 sorts properties alphabetically and lists constructor properties first;
+      # keep the field order of the contract instead.
+      sort-properties-alphabetically: false
+      sort-creator-properties-first: false
+
+springdoc:
+  swagger-ui:
+    # Serve the hand-written contract (the source of the generated API), not a re-derived one.
+    url: /openapi.yaml
 
 management:
   endpoints:
