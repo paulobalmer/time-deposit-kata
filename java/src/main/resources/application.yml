@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: time-deposit-kata
+  datasource:
+    # Used when the app runs without Docker Compose support (e.g. the packaged jar).
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/timedeposits}
+    username: ${DB_USERNAME:timedeposits}
+    password: ${DB_PASSWORD:timedeposits}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        # Keep the camelCase table and column names from the brief ("timeDeposits", "planType", ...).
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
